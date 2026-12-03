@@ -17,4 +17,4 @@ test-results/
 playwright-report/
 frontend/e2e/.tmp/
 frontend/e2e-failures.txt
-
+*.patch

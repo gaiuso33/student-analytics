@@ -1,6 +1,6 @@
 # Student Analytics Dashboard
 
-**Version 1.3.0 (in development on the `dev` branch)** · previous version: 1.2.0
+**Version 1.3.0** · previous version: 1.2.0
 
 A web dashboard for schools and departments to track student performance: grades, GPA trends, course
 difficulty and students at risk. Staff sign in with their own accounts; administrators can enter, import and
@@ -16,7 +16,7 @@ edit data, while viewers get read-only access.
 - [Testing](#testing)
 - [Automatic checks (CI)](#automatic-checks-ci)
 - [Deployment](#deployment)
-- [Release checklist and tagging v1.0.0](#release-checklist-and-tagging-v100)
+- [Release checklist and tagging a release](#release-checklist-and-tagging-a-release)
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
 - [Troubleshooting](#troubleshooting)
@@ -315,8 +315,8 @@ In the app: **Import data** in the sidebar, which also offers a template downloa
 # Backend: 162 tests (API, sign-in and roles, writes, user admin, CSV import, insights, CORS, demo accounts, follow-ups, reminders and email digests, database migrations, student IDs, class access, backup and restore)
 cd backend && python3 -m unittest discover -s tests -v
 
-# Frontend: unit tests for filtering, sorting, paging, grades, CSV and form validation
-cd frontend && npm install -D vitest      # once, if not already installed
+# Frontend: 51 unit tests in 7 files (filtering, sorting, paging, grades, CSV, form validation, follow-ups, reminders)
+cd frontend && npm ci                     # once, installs exactly what package-lock.json lists
 npm test                                  # runs "vitest run"
 ```
 
@@ -327,12 +327,12 @@ cd frontend
 npm test            # or: npx vitest run
 ```
 
-These are the `src/**/*.test.js` files (filtering, sorting, paging, grades, CSV, form validation, the Students page's address mapping).
+These are the `src/**/*.test.js` files (filtering, sorting, paging, grades, CSV, form validation, follow-ups, reminders, the Students page's address mapping): 51 tests in 7 files.
 `vitest.config.js` limits Vitest to those files; the browser tests in `e2e/` use a different runner and are run with `npm run test:e2e`.
 
 ### Browser tests (Playwright)
 
-55 tests drive a real Chromium browser through the actual screens: sign-in and permissions (viewer, staff, administrator),
+55 tests (all passing in 1.3.0) drive a real Chromium browser through the actual screens: sign-in and permissions (viewer, staff, administrator),
 adding, editing and deleting students and results, filters, sorting, paging and CSV export, CSV import, student IDs, classes and limited access, follow-ups, reminders and owners, user
 management, changing your password, dark mode, the phone menu, and a smoke test that opens every page and fails on any
 JavaScript error.
@@ -342,9 +342,8 @@ app or your data. Every test creates its own uniquely named records.
 
 ```bash
 cd frontend
-npm install -D @playwright/test
+npm ci                                     # once, if you haven't already (installs @playwright/test)
 npx playwright install chromium            # downloads the test browser (about 150 MB), once
-npm pkg set scripts.test:e2e="playwright test"
 
 npm run test:e2e                           # run everything (builds the site first, then about a minute)
 npx playwright test e2e/auth.spec.js       # one file
@@ -361,7 +360,7 @@ npx playwright show-report                 # HTML report after a run (traces and
 - On a fresh Linux machine, if Chromium won't start, run `npx playwright install --with-deps chromium` (asks for sudo).
 - Add a test for every feature you build; copy the style of the files in `frontend/e2e/`.
 
-Run all three before releasing, then work through the [release checklist](#release-checklist-and-tagging-v100)
+Run all three before releasing, then work through the [release checklist](#release-checklist-and-tagging-a-release)
 for the things automated tests can't judge (how the charts look, how it feels on your phone).
 
 ## Automatic checks (CI)
@@ -372,7 +371,7 @@ Every time you push to `main` or `dev`, and on every pull request, GitHub runs t
 | Check | What it does | Runs |
 |-------|--------------|------|
 | **Backend tests** | all the API tests | always |
-| **Frontend** | lint (reported, not blocking yet), the unit tests, and a production build | always |
+| **Frontend** | lint, the unit tests, and a production build; a lint error fails the check | always |
 | **Browser tests** | the Playwright suite in a real Chromium; a report with screenshots is kept for 7 days when something fails | always |
 | **Production stack (Docker)** | builds the real Docker setup, starts it, and checks the website, deep links, security headers, sign-in, that student data needs a login, and that the backend isn't reachable directly | pushes to `main` and pull requests into `main` |
 
@@ -383,11 +382,11 @@ browser test, download the **playwright-report** file at the bottom of the run's
 **What you do:** nothing special. Work on `dev` as usual and push. When the checks are green, merge into `main`.
 
 **One-time setup**
-1. Make sure the test tools are recorded in the project and committed (the CI installs exactly what `package-lock.json` lists):
+1. Make sure `package.json` and `package-lock.json` are committed and in sync (the CI installs exactly what the lock file lists; `vitest` and
+   `@playwright/test` are already recorded there):
    ```bash
    cd frontend
-   npm install -D vitest @playwright/test      # harmless if already installed
-   git add package.json package-lock.json
+   npm ci          # fails if the two files are out of sync
    ```
 2. Commit and push the new `.github/` folder. The first run starts immediately; watch it on the **Actions** tab.
 3. **Recommended:** stop broken changes reaching `main`. On GitHub open Settings, then Branches (or Rules), add a rule for
@@ -398,9 +397,8 @@ browser test, download the **playwright-report** file at the bottom of the run's
    `![CI](https://github.com/YOUR-NAME/student-analytics/actions/workflows/ci.yml/badge.svg)`
 
 **If a check fails**
-- *Frontend, "Lint" step shows warnings or errors:* it is set to report without failing, because the lint rules have never run
-  against this code. Fix what it lists (or paste it to me), and once it is clean delete the `continue-on-error: true` line so it
-  becomes a real gate.
+- *Frontend, "Lint" step fails:* lint is a real gate (the code has been lint-clean since 1.3.0). Open the step to see the file and
+  line, fix it, and run `npm run lint` locally to confirm.
 - *`npm ci` fails with "package.json and package-lock.json are not in sync":* run `npm install` in `frontend/` and commit both files.
 - *Browser tests pass on your computer but fail on GitHub:* download the report and open the trace; usually a slow step, which
   the config already retries once on CI. Locally, a failure that says *TIMED OUT* in `e2e-failures.txt` means the machine was too
@@ -522,7 +520,7 @@ The settings files are `render.yaml` and `netlify.toml` in the project root. A r
 - Docker, Caddy and the deployment files were written and syntax-checked but **have not been run on a real server
   yet**. Treat your first deployment as the test and follow the checklist below.
 
-## Release checklist and tagging v1.0.0
+## Release checklist and tagging a release
 
 Make sure the CI checks on `main` are green (or run the three test suites yourself). Then tick these on the deployed site (or locally):
 
@@ -535,6 +533,7 @@ Make sure the CI checks on `main` are green (or run the three test suites yourse
 - [ ] Toggle dark mode; narrow the window below 760 px and use the menu.
 - [ ] **Student IDs:** add two students with the same name but different IDs; try a third with no ID and read the message.
 - [ ] **Class access:** create a staff account limited to one class. Signed in as them, only that class is visible: the Students list, the Class filter, the statistics, and a direct address for another class's student says "not found".
+- [ ] **Follow-ups:** on an at-risk student's page, add a follow-up assigned to yourself with a due date. The warning on that page disappears, and *Your follow-ups* on the Overview and the badge on the menu show it.
 - [ ] **Audit log** shows the actions above.
 - [ ] Reload a deep link such as `/students?risk=1`: the page loads (not a 404).
 - [ ] `./backup.sh` produces a file in `backups/`; run `./restore.sh` on that file on a test copy and confirm your data comes back.
@@ -545,8 +544,8 @@ Then record the release:
 ```bash
 git init                                   # skip if already a repository
 git add .
-git commit -m "Student Analytics Dashboard v1.0.0"
-git tag -a v1.0.0 -m "Version 1.0.0"
+git commit -m "Student Analytics Dashboard v1.3.0"
+git tag -a v1.3.0 -m "Version 1.3.0"
 ```
 
 ## Known limitations
@@ -561,7 +560,6 @@ git tag -a v1.0.0 -m "Version 1.0.0"
 - No "forgot password" email: an administrator resets passwords (Users page or `manage.py`).
 - No two-factor sign-in, and sign-in uses a token held in the browser tab; anyone who can run script in the page
   (for example through a malicious browser extension) could read it. The strict Content-Security-Policy reduces this risk.
-- The CI lint step reports but doesn't block until the first clean lint (see *Automatic checks (CI)*).
 - Browser tests cover the main journeys but not how the charts look (they are drawn by a library): check those by eye.
 - Reminders are a once-a-day email digest plus in-app counts; there is no instant notification, SMS or chat message. Dates are
   compared in UTC (the server's clock), so around midnight in Nigeria (UTC+1) an item can flip to "overdue" an hour early.
@@ -604,11 +602,11 @@ Done in version 1.3.0: student IDs, class-level access, and a tested backup-and-
 | Import says "Student ID ... already belongs to ..." | The ID in the file is already used by a student with a different name. Check for a typo in the ID or the name |
 | Import says "Missing column(s)" | The first row must contain Student, Course, Semester and Score headings |
 | HTTPS certificate not issued | The domain's A record must point at the server and ports 80/443 must be reachable. Check `docker compose logs web` |
-| `npm test` fails with "vitest not found" | `npm install -D vitest` |
+| `npm test` fails with "vitest not found" | Run `npm ci` in `frontend/` |
 
 ## Version history
 
-### 1.3.0 (in development)
+### 1.3.0 (December 2026)
 
 - **Student IDs (admission numbers):** optional and unique. Names are no longer required to be unique, so two students called the same
   can exist when their IDs differ. The CSV import understands a Student ID column (and aliases such as Admission Number), matches by ID first,
@@ -620,7 +618,9 @@ Done in version 1.3.0: student IDs, class-level access, and a tested backup-and-
   proves the full cycle (backup while running, disaster, restore, accounts and access come back).
 - Existing databases are upgraded automatically: names stop being unique, everyone keeps seeing every student until an administrator limits them.
 - Demo data has admission numbers and four classes, plus an optional demo teacher limited to one class.
-- 55 browser tests (10 new) and 54 new backend tests.
+- **Checks are now a real gate:** the code is lint-clean (the one remaining error, in `public/theme-init.js`, is fixed) and the CI lint step no longer
+  just reports; it fails the run.
+- 162 backend tests (54 new), 51 frontend unit tests and 55 browser tests (10 new), all passing.
 
 ### 1.2.0
 
