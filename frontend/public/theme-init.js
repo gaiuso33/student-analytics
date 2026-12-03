@@ -7,5 +7,7 @@
       t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
     document.documentElement.dataset.theme = t;
-  } catch (e) {}
+    } catch {
+    // Storage can be blocked (private mode, strict settings): fall back to the page's default theme.
+  }
 })();
