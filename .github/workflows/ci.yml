@@ -51,7 +51,7 @@ jobs:
       - run: npm ci
       - name: Lint
         # Reports problems without failing the run, until the first clean lint. Then delete the next line.
-        continue-on-error: true
+        # continue-on-error: true
         run: npm run lint
       - name: Unit tests
         run: npx vitest run
