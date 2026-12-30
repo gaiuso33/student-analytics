@@ -1,10 +1,10 @@
-# Runs on every push to main or dev and on every pull request.
+# Runs on every push to master or dev and on every pull request.
 # See "Automatic checks (CI)" in the README.
 name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [master, dev]
   pull_request:
   workflow_dispatch:        # lets you run it by hand from the Actions tab
 
@@ -94,10 +94,10 @@ jobs:
           retention-days: 7
 
   # Builds and starts the real production setup (Caddy + backend in Docker) and talks to it,
-  # so mistakes in the Docker files are caught before you deploy. Only for main and pull requests into main.
+  # so mistakes in the Docker files are caught before you deploy. Only for master and pull requests into master.
   docker:
     name: Production stack (Docker)
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
