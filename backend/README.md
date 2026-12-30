@@ -47,9 +47,9 @@ python -m unittest discover -s tests -v
 
 | Rule | Default | Env var |
 |------|---------|---------|
-| Record passes when score >= | 60 | `PASS_MARK` |
-| Student is at risk when cumulative GPA < | 2.0 | `AT_RISK_GPA` |
-| Grade points | A(90+)=4, B(80+)=3, C(70+)=2, D(60+)=1, F=0 | fixed |
+| Record passes when score >= | 40 | `PASS_MARK` |
+| Student is at risk when cumulative GPA < | 2.4 (out of 5) | `AT_RISK_GPA` |
+| Grade points | A(70+)=5, B(60+)=4, C(50+)=3, D(45+)=2, E(40+)=1, F=0 | `grading.py` |
 
 Cumulative GPA = average grade points across all of a student's records.
 

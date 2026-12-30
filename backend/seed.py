@@ -44,7 +44,7 @@ def seed(database_path, rng_seed=42):
     for number, name in enumerate(names, start=1):
         cur = conn.execute("INSERT INTO students (name, student_code, class_name) VALUES (?, ?, ?)", (name, f"ADM-{number:04d}", demo_class(number)))
         student_id = cur.lastrowid
-        ability = rng.gauss(79, 9)      # long-run level of this student
+        ability = rng.gauss(57, 10)     # long-run level of this student
         trend = rng.uniform(-1.5, 3)       # per-semester drift
         courses = rng.sample(list(COURSES), 4)
         for i, semester in enumerate(SEMESTERS):

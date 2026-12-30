@@ -2,6 +2,8 @@ import sqlite3
 
 from flask import current_app, g
 
+from grading import install_view
+
 SCHEMA = """
 -- Names are not unique: two students can share a name if their student IDs differ.
 CREATE TABLE IF NOT EXISTS students (
@@ -71,19 +73,6 @@ CREATE TABLE IF NOT EXISTS interventions (
 
 CREATE INDEX IF NOT EXISTS idx_interventions_student ON interventions(student_id);
 CREATE INDEX IF NOT EXISTS idx_interventions_status ON interventions(status, due_date);
-
--- Grade points on a 4.0 scale (A=4 ... F=0), matching the frontend grade bands.
-CREATE VIEW IF NOT EXISTS record_points AS
-SELECT
-    r.id, r.student_id, r.course, r.semester, r.score,
-    CASE
-        WHEN r.score >= 90 THEN 4.0
-        WHEN r.score >= 80 THEN 3.0
-        WHEN r.score >= 70 THEN 2.0
-        WHEN r.score >= 60 THEN 1.0
-        ELSE 0.0
-    END AS points
-FROM records r;
 """
 
 
@@ -171,5 +160,6 @@ def init_db(database_path):
     # Student IDs (admission numbers) are unique ignoring letter case; students without one are simply not covered.
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_students_code ON students(student_code COLLATE NOCASE) "
                  "WHERE student_code IS NOT NULL")
+    install_view(conn)
     conn.commit()
     conn.close()

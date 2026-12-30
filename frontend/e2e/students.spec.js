@@ -226,19 +226,19 @@ test.describe("the students list", () => {
     expect(download.suggestedFilename()).toMatch(/^student-records-\d{4}-\d{2}-\d{2}\.csv$/);
     const text = fs.readFileSync(await download.path(), "utf8");
     expect(text).toContain("Student,Student ID,Class,Course,Semester,Score,Grade,GPA,At risk");
-    expect(text).toMatch(new RegExp(`${good},,,Math,2033-1,92,A,4,No`));
+    expect(text).toMatch(new RegExp(`${good},,,Math,2033-1,92,A,5,No`));
     expect(text).toMatch(new RegExp(`${weak},,,Math,2033-1,20,F,0,Yes`));
   });
 
   test("a student's row links to their page", async ({ page, request }) => {
     const name = uid("Link");
-    await importRows(request, [[name, "Math", "2033-1", 77], [name, "English", "2033-1", 83]]);
+    await importRows(request, [[name, "Math", "2033-1", 57], [name, "English", "2033-1", 43]]);
     await signIn(page, ADMIN.username, ADMIN.password);
     await page.goto(`/students?search=${name}`);
     await page.getByRole("link", { name }).first().click();
     await expect(page.getByRole("heading", { name })).toBeVisible();
     await expect(page.getByText("Cumulative GPA")).toBeVisible();
     await expect(page.getByRole("row", { name: /Math/ })).toContainText("C");
-    await expect(page.getByRole("row", { name: /English/ })).toContainText("B");
+    await expect(page.getByRole("row", { name: /English/ })).toContainText("E");
   });
 });

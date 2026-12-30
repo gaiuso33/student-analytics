@@ -12,7 +12,7 @@ class ApiTests(ApiTestCase):
         self.assertEqual(set(rows[0]), {"id", "student_id", "name", "student_code", "class_name", "course", "score", "semester", "gpa", "at_risk"})
         self.assertEqual(len({r["id"] for r in rows}), len(rows))  # unique ids
         self.assertTrue(all(0 <= r["score"] <= 100 for r in rows))
-        self.assertTrue(all(0 <= r["gpa"] <= 4 for r in rows))
+        self.assertTrue(all(0 <= r["gpa"] <= 5 for r in rows))
 
     def test_students_filters(self):
         course = self.get("/api/students")[0]["course"]
@@ -24,7 +24,7 @@ class ApiTests(ApiTestCase):
         a = self.get("/api/analytics")
         self.assertEqual(a["total_students"], 40)
         rows = self.get("/api/students")
-        expected = round(100 * sum(r["score"] >= 60 for r in rows) / len(rows), 1)
+        expected = round(100 * sum(r["score"] >= 40 for r in rows) / len(rows), 1)
         self.assertEqual(a["pass_rate"], expected)
         self.assertLessEqual(a["average_gpa"], a["highest_gpa"])
 

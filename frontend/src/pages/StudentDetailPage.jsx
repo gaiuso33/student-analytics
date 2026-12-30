@@ -8,7 +8,7 @@ import ResultForm from "../components/ResultForm";
 import { request } from "../api/client";
 import { useAuth } from "../auth/useAuth";
 import { useFetch } from "../hooks/useFetch";
-import { gradeFor } from "../utils/grades";
+import { gradeFor, MAX_GPA } from "../utils/grades";
 import { formatNumber } from "../utils/students";
 
 function StudentDetailPage() {
@@ -125,7 +125,7 @@ function StudentDetailPage() {
               <LineChart data={student.semester_gpa} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="semester" tickMargin={8} height={36} />
-                <YAxis domain={[0, 4]} />
+                <YAxis domain={[0, MAX_GPA]} tickCount={MAX_GPA + 1} />
                 <Tooltip />
                 <Line type="monotone" dataKey="gpa" name="GPA" stroke="var(--chart-line)" strokeWidth={2} dot />
               </LineChart>

@@ -23,20 +23,20 @@ class TrendTests(ApiTestCase):
     def setUpClass(cls):
         super().setUpClass()
         load(cls, "Student,Course,Semester,Score\n"
-                  "Ann,Math,2025-1,90\nAnn,Math,2025-2,50\n"   # GPA 4 -> 0
-                  "Ben,Math,2025-1,50\nBen,Math,2025-2,90\n"   # GPA 0 -> 4
-                  "Cy,Math,2025-1,70\nCy,Math,2025-2,80\n"     # GPA 2 -> 3
-                  "Dee,Math,2025-2,40\n")                      # only in the latest semester
+                  "Ann,Math,2025-1,90\nAnn,Math,2025-2,30\n"   # GPA 5 -> 0
+                  "Ben,Math,2025-1,30\nBen,Math,2025-2,90\n"   # GPA 0 -> 5
+                  "Cy,Math,2025-1,55\nCy,Math,2025-2,65\n"     # GPA 3 -> 4
+                  "Dee,Math,2025-2,35\n")                      # only in the latest semester
 
     def test_semesters_and_gpa_trend(self):
         data = self.get("/api/insights")
         self.assertEqual((data["previous_semester"], data["semester"]), ("2025-1", "2025-2"))
         trend = by_id(data)["gpa-trend"]
         self.assertEqual(trend["tone"], "warning")
-        # 2025-1 average (4+0+2)/3 = 2.00, 2025-2 average (0+4+3+0)/4 = 1.75
-        self.assertIn("fell by 0.25", trend["text"])
-        self.assertIn("2.00", trend["text"])
-        self.assertIn("1.75", trend["text"])
+        # 2025-1 average (5+0+3)/3 = 2.67, 2025-2 average (0+5+4+0)/4 = 2.25
+        self.assertIn("fell by 0.42", trend["text"])
+        self.assertIn("2.67", trend["text"])
+        self.assertIn("2.25", trend["text"])
 
     def test_pass_rate_change(self):
         rate = by_id(self.get("/api/insights"))["pass-rate"]
@@ -47,7 +47,7 @@ class TrendTests(ApiTestCase):
         found = by_id(self.get("/api/insights"))
         declining = found["declining-students"]
         self.assertEqual([s["name"] for s in declining["students"]], ["Ann"])
-        self.assertEqual(declining["students"][0]["detail"], "GPA 4.00 to 0.00")
+        self.assertEqual(declining["students"][0]["detail"], "GPA 5.00 to 0.00")
         self.assertIn("1 student dropped", declining["text"])
         improving = found["improving-students"]
         self.assertEqual([s["name"] for s in improving["students"]], ["Ben", "Cy"])  # biggest gain first
@@ -66,7 +66,7 @@ class RisingTests(ApiTestCase):
     config = {"SEED_IF_EMPTY": False}
 
     def test_rise_and_unchanged_wording(self):
-        load(self, "Student,Course,Semester,Score\nAnn,Math,2025-1,70\nAnn,Math,2025-2,80\n")
+        load(self, "Student,Course,Semester,Score\nAnn,Math,2025-1,55\nAnn,Math,2025-2,65\n")
         found = by_id(self.get("/api/insights"))
         self.assertEqual(found["gpa-trend"]["tone"], "positive")
         self.assertIn("rose by 1.00", found["gpa-trend"]["text"])
@@ -75,7 +75,7 @@ class RisingTests(ApiTestCase):
 
     def test_small_moves_are_not_called_out(self):
         load(self, "Student,Course,Semester,Score\nZed,Art,2026-1,75\nZed,Art,2026-2,79\n")
-        # 75 and 79 are both a C: GPA does not move at all
+        # 75 and 79 are both an A: GPA does not move at all
         self.assertNotIn("declining-students", by_id(self.get("/api/insights")))
 
 
@@ -84,13 +84,13 @@ class CourseTests(ApiTestCase):
 
     def test_lowest_pass_rate_course(self):
         load(self, "Student,Course,Semester,Score\n"
-                   "A,Math,2025-1,50\nB,Math,2025-1,40\nC,Math,2025-1,70\nD,Math,2025-1,80\n"
+                   "A,Math,2025-1,30\nB,Math,2025-1,20\nC,Math,2025-1,70\nD,Math,2025-1,80\n"
                    "A,Physics,2025-1,90\nB,Physics,2025-1,85\nC,Physics,2025-1,95\nD,Physics,2025-1,99\n")
         found = by_id(self.get("/api/insights"))
         course = found["hardest-course"]
         self.assertIn("Math has the lowest pass rate: 50.0% (overall 75.0%)", course["text"])
         self.assertEqual(course["tone"], "warning")
-        self.assertEqual(course["link"], "/students?course=Math&max=59")
+        self.assertEqual(course["link"], "/students?course=Math&max=39")
         self.assertNotIn("gpa-trend", found)  # only one semester of data
 
 
@@ -98,9 +98,9 @@ class LinkEncodingTests(ApiTestCase):
     config = {"SEED_IF_EMPTY": False}
 
     def test_course_names_with_spaces_are_url_encoded(self):
-        load(self, "Student,Course,Semester,Score\nA,Computer Science,2025-1,40\nA,Art,2025-1,90\n")
+        load(self, "Student,Course,Semester,Score\nA,Computer Science,2025-1,30\nA,Art,2025-1,90\n")
         link = by_id(self.get("/api/insights"))["hardest-course"]["link"]
-        self.assertEqual(link, "/students?course=Computer%20Science&max=59")
+        self.assertEqual(link, "/students?course=Computer%20Science&max=39")
 
 
 class EmptyTests(ApiTestCase):

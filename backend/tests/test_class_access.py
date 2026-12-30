@@ -67,11 +67,11 @@ class WhatEachPersonSeesTests(ClassCase):
     def test_their_own_statistics_only_use_their_own_students(self):
         _, a, _ = self.person(scope="classes", classes=["7A"])
         _, b, _ = self.person(scope="classes", classes=["7B"])
-        # 7A: GPAs are Ann 0.0 and Ben 2.0; 7B: Cy 0.0 and Dee 4.0
-        self.assertEqual(self.get("/api/analytics", a)["average_gpa"], 1.0)
-        self.assertEqual(self.get("/api/analytics", b)["average_gpa"], 2.0)
-        self.assertEqual(self.get("/api/analytics", a)["highest_gpa"], 2.0)
-        self.assertEqual(self.get("/api/analytics", b)["highest_gpa"], 4.0)
+        # 7A: GPAs are Ann 0.0 and Ben 3.0; 7B: Cy 0.0 and Dee 5.0
+        self.assertEqual(self.get("/api/analytics", a)["average_gpa"], 1.5)
+        self.assertEqual(self.get("/api/analytics", b)["average_gpa"], 2.5)
+        self.assertEqual(self.get("/api/analytics", a)["highest_gpa"], 3.0)
+        self.assertEqual(self.get("/api/analytics", b)["highest_gpa"], 5.0)
 
     def test_other_classes_and_unclassed_students_do_not_exist_for_them(self):
         _, t, _ = self.person(scope="classes", classes=["7A"])

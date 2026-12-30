@@ -27,6 +27,7 @@
   --grade-b: #3b82b6;
   --grade-c: #e0a526;
   --grade-d: #d9722b;
+  --grade-e: #7d5ba6;
   --grade-f: #b23a48;
   --radius: 10px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -63,6 +64,7 @@
   --grade-b: #5aa7d6;
   --grade-c: #e7b73f;
   --grade-d: #e58a4a;
+  --grade-e: #a98bd0;
   --grade-f: #e5737f;
 }
 
@@ -294,6 +296,7 @@ tbody tr:last-child td { border-bottom: none; }
 .followups__heading { margin: 0.5rem 0; font-size: 0.95rem; color: var(--ink); }
 .followup { border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem 0.9rem; background: var(--surface); }
 .followup--done { opacity: 0.8; }
+.card .followup { padding: 0.75rem 0.9rem; } /* stronger than ".card li" */
 .followup--new { margin-bottom: 1rem; background: var(--surface-2); }
 .followup__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
 .followup__head .badge { margin-left: 0; }
