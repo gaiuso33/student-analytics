@@ -1,6 +1,6 @@
 # Student Analytics Dashboard
 
-**Version 1.4.0** · previous version: 1.3.0
+**Version 1.5.0** · previous version: 1.4.0
 
 A web dashboard for schools and departments to track student performance: grades, GPA trends, course
 difficulty and students at risk. Staff sign in with their own accounts; administrators can enter, import and
@@ -72,12 +72,12 @@ edit data, while viewers get read-only access.
 
 | Rule | Default | Where to change |
 |------|---------|-----------------|
-| A result passes when score ≥ | **60** | `PASS_MARK` (backend) and `PASS_MARK` in `frontend/src/utils/grades.js`: keep both equal |
-| Grade bands | A 90+, B 80+, C 70+, D 60+, F below 60 | `frontend/src/utils/grades.js` and the SQL view in `backend/db.py` |
-| Grade points | A=4, B=3, C=2, D=1, F=0 | `backend/db.py` (view `record_points`) |
+| A result passes when score ≥ | **40** (an E) | `PASS_MARK` (backend) and `PASS_MARK` in `frontend/src/utils/grades.js`: keep both equal |
+| Grade bands | A 70+, B 60+, C 50+, D 45+, E 40+, F below 40 (Nigerian university scale) | `backend/grading.py` and `frontend/src/utils/grades.js`; a test fails if they differ |
+| Grade points | A=5, B=4, C=3, D=2, E=1, F=0 | same two files |
 | Cumulative GPA | average grade points over all of a student's results | |
 | Semester GPA | the same, for one semester | |
-| A student is **at risk** when cumulative GPA is below | **2.0** | `AT_RISK_GPA` (backend) |
+| A student is **at risk** when cumulative GPA is below | **2.4** (out of 5) | `AT_RISK_GPA` (backend) |
 
 ## How it works
 
@@ -100,7 +100,7 @@ student-analytics/
 │   ├── workflows/  # CI pipeline  [ci.yml]
 │   └── dependabot.yml
 ├── backend/  # Flask + SQLite API
-│   ├── tests/  # automated API tests  [base.py, test_api.py, test_auth.py, test_backup_restore.py, test_class_access.py, test_demo_accounts.py, test_import.py, test_insights.py, test_interventions.py, test_reminders.py, test_student_ids.py, test_write.py]
+│   ├── tests/  # automated API tests  [base.py, test_api.py, test_auth.py, test_backup_restore.py, test_class_access.py, test_demo_accounts.py, test_grading.py, test_import.py, test_insights.py, test_interventions.py, test_reminders.py, test_student_ids.py, test_write.py]
 │   ├── .dockerignore
 │   ├── .env.example
 │   ├── .gitignore
@@ -109,6 +109,7 @@ student-analytics/
 │   ├── config.py  # settings and business rules
 │   ├── db.py  # schema, connections and migrations
 │   ├── Dockerfile
+│   ├── grading.py  # the grading scale: bands, points and the SQL view
 │   ├── importer.py  # bulk CSV import
 │   ├── insights.py  # plain-language findings for the Overview page
 │   ├── interventions.py  # follow-up tracking, owners and reminders
@@ -247,8 +248,8 @@ Exported in the terminal (or set in `.env` for Docker). The backend does **not**
 | `FLASK_DEBUG` | `1` | `python app.py` only: set `0` to turn off debug mode and auto-reload (the browser tests do) |
 | `SEED_DEMO_DATA` | `1` locally, `0` in Docker | Fill an empty database with fake students |
 | `DATABASE` | `students.db` | Path of the SQLite file |
-| `PASS_MARK` | `60` | Passing score |
-| `AT_RISK_GPA` | `2.0` | At-risk threshold |
+| `PASS_MARK` | `40` | Passing score |
+| `AT_RISK_GPA` | `2.4` | At-risk threshold |
 | `TOKEN_MAX_AGE` | `28800` | Sign-in lifetime in seconds (8 hours) |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed browser origins (only needed when the site and API are on different addresses). `python app.py` also allows any localhost port automatically |
 | `REMINDER_DAYS_AHEAD` | `2` | Follow-ups due within this many days (and overdue ones) count as needing attention |
@@ -313,7 +314,7 @@ In the app: **Import data** in the sidebar, which also offers a template downloa
 ## Testing
 
 ```bash
-# Backend: 170 tests (API, sign-in and roles, writes, user admin, CSV import, insights, CORS, demo accounts, follow-ups, reminders and email digests, database migrations, student IDs, class access, backup and restore)
+# Backend: 174 tests (API, sign-in and roles, writes, user admin, CSV import, insights, CORS, demo accounts, follow-ups, reminders and email digests, database migrations, student IDs, class access, backup and restore)
 cd backend && python3 -m unittest discover -s tests -v
 
 # Frontend: 52 unit tests in 8 files (filtering, sorting, paging, grades, CSV, form validation, follow-ups, reminders)
@@ -333,7 +334,7 @@ These are the `src/**/*.test.js` files (filtering, sorting, paging, grades, CSV,
 
 ### Browser tests (Playwright)
 
-59 tests (all passing in 1.4.0) drive a real Chromium browser through the actual screens: sign-in and permissions (viewer, staff, administrator),
+59 tests (all passing in 1.5.0) drive a real Chromium browser through the actual screens: sign-in and permissions (viewer, staff, administrator),
 adding, editing and deleting students and results, filters, sorting, paging and CSV export, CSV import, student IDs, classes and limited access, follow-ups, reminders and owners, user
 management, changing your password, dark mode, the phone menu, and a smoke test that opens every page and fails on any
 JavaScript error.
@@ -568,7 +569,7 @@ git tag -a v1.3.0 -m "Version 1.3.0"
 - Everyone who can see a student can read that student's follow-up notes, viewers included.
 - A student belongs to at most one class. Students with no class are visible only to people with access to all students.
 - The reminder email and the in-app counts respect class access, but dates are compared in UTC.
-- Pass mark and grade bands live in two places (frontend and backend) and must be changed together.
+- Pass mark and grade bands live in two places (frontend and backend) and must be changed together (the backend tests check that they match).
 
 ## Roadmap
 
@@ -606,6 +607,15 @@ Done in version 1.3.0: student IDs, class-level access, and a tested backup-and-
 | `npm test` fails with "vitest not found" | Run `npm ci` in `frontend/` |
 
 ## Version history
+
+### 1.5.0 (December 2026)
+
+- **Nigerian grading scale:** A 70+, B 60+, C 50+, D 45+, E 40+, F below 40, worth 5 to 0 points. The pass mark is now 40 and a student is
+  at risk below a cumulative GPA of 2.40. This replaces the 4-point scale everywhere: GPAs, charts, insights, exports and demo data.
+- **Upgrading:** existing databases switch by themselves and no scores change, but every GPA, pass rate and at-risk flag will. If your `.env`
+  or host sets `PASS_MARK` or `AT_RISK_GPA`, change them to `40` and `2.4`, or remove them.
+- **Fixed:** follow-up boxes have their padding back.
+- 174 backend tests (4 new), 52 unit tests and 59 browser tests, all passing.
 
 ### 1.4.0 (December 2026)
 

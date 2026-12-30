@@ -14,10 +14,10 @@ class Config:
     # Local development only (set by `python app.py`): also allow http://localhost:<any port> and
     # http://127.0.0.1:<any port>, so a Vite dev server that moved to another port still works.
     CORS_ALLOW_ANY_LOCALHOST = False
-    # A record passes when score >= PASS_MARK (keep in sync with src/utils/grades.js)
-    PASS_MARK = float(os.environ.get("PASS_MARK", 60))
-    # A student is at risk when cumulative GPA is below this value
-    AT_RISK_GPA = float(os.environ.get("AT_RISK_GPA", 2.0))
+    # A record passes when score >= PASS_MARK (keep in sync with src/utils/grades.js). 40 is the lowest E.
+    PASS_MARK = float(os.environ.get("PASS_MARK", 40))
+    # A student is at risk when cumulative GPA is below this value (out of 5; 2.40 is the lowest Second Class Lower)
+    AT_RISK_GPA = float(os.environ.get("AT_RISK_GPA", 2.4))
     # Fill an empty database with demo data on startup
     # Set SEED_DEMO_DATA=0 in production so fake students are never added to a real database.
     SEED_IF_EMPTY = os.environ.get("SEED_DEMO_DATA", "1").lower() in ("1", "true", "yes")

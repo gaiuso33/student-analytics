@@ -23,5 +23,5 @@ test("a student's page counts courses, not results, and lines its table up", asy
   expect(Math.abs(heading - value)).toBeLessThan(1);
 
   await page.goto(`/students?search=${name}`);
-  await expect(page.getByRole("cell", { name: "4.00", exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: "5.00", exact: true }).first()).toBeVisible();
 });
