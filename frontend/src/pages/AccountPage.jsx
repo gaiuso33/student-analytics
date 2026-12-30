@@ -51,26 +51,32 @@ function AccountPage() {
           <span className="badge badge--ok">{roleLabel(user.role)}</span>
         </p>
 
-        <h2>Change password</h2>
-        <form className="form" onSubmit={handleSubmit} noValidate>
-          <div className="field">
-            <label htmlFor="current">Current password</label>
-            <input id="current" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
-          </div>
-          <div className="field">
-            <label htmlFor="new">New password</label>
-            <input id="new" type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
-          </div>
-          <div className="field">
-            <label htmlFor="confirm">Repeat new password</label>
-            <input id="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
-          </div>
-          {error && <p className="state state--error" role="alert">{error}</p>}
-          {done && <p className="notice" role="status">Password changed. Your other sessions were signed out.</p>}
-          <div className="form__actions">
-            <button type="submit" disabled={pending}>{pending ? "Saving…" : "Change password"}</button>
-          </div>
-        </form>
+        {user.demo ? (
+          <p className="state">This is the shared demo account, so its password can&apos;t be changed.</p>
+        ) : (
+          <>
+            <h2>Change password</h2>
+            <form className="form" onSubmit={handleSubmit} noValidate>
+              <div className="field">
+                <label htmlFor="current">Current password</label>
+                <input id="current" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
+              </div>
+              <div className="field">
+                <label htmlFor="new">New password</label>
+                <input id="new" type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
+              </div>
+              <div className="field">
+                <label htmlFor="confirm">Repeat new password</label>
+                <input id="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+              </div>
+              {error && <p className="state state--error" role="alert">{error}</p>}
+              {done && <p className="notice" role="status">Password changed. Your other sessions were signed out.</p>}
+              <div className="form__actions">
+                <button type="submit" disabled={pending}>{pending ? "Saving…" : "Change password"}</button>
+              </div>
+            </form>
+          </>
+        )}
       </section>
 
       {canRecord && <EmailSettings />}

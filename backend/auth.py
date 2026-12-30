@@ -14,7 +14,7 @@ from validation import ValidationError, clean_email, clean_username, password_pr
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
-PUBLIC_PATHS = {"/api/health", "/api/auth/login"}
+PUBLIC_PATHS = {"/api/health", "/api/auth/login", "/api/auth/demo"}
 # Used to spend the same time on unknown usernames as on real ones.
 _DUMMY_HASH = generate_password_hash("not-a-real-password")
 
@@ -27,7 +27,38 @@ def public_user(row):
     classes = [r[0] for r in get_db().execute(
         "SELECT class_name FROM user_classes WHERE user_id = ? ORDER BY class_name COLLATE NOCASE", (row["id"],))]
     return {"id": row["id"], "username": row["username"], "role": row["role"], "email": row["email"],
-            "scope": row["scope"] if row["role"] != "admin" else "all", "classes": classes}
+            "scope": row["scope"] if row["role"] != "admin" else "all", "classes": classes,
+            "demo": is_demo_account(row)}
+
+
+# ---------- passwordless demo sign-in (off unless DEMO_LOGIN is set) ----------
+def is_demo_account(row):
+    """The shared account behind the "Try the demo" button. Only ever a viewer, never staff or an administrator."""
+    name = current_app.config.get("DEMO_VIEWER_USERNAME")
+    return bool(
+        current_app.config.get("DEMO_LOGIN") and name
+        and row["role"] == "viewer" and row["username"].lower() == name.strip().lower()
+    )
+
+
+def demo_account():
+    """The active demo account, or None when the demo sign-in is off or the account is missing."""
+    name = current_app.config.get("DEMO_VIEWER_USERNAME")
+    if not current_app.config.get("DEMO_LOGIN") or not name:
+        return None
+    row = get_db().execute("SELECT * FROM users WHERE username = ?", (name.strip(),)).fetchone()
+    return row if row is not None and row["active"] and is_demo_account(row) else None
+
+
+def not_for_demo(view):
+    """Many visitors share the demo account, so none of them may change its details."""
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if is_demo_account(g.user):
+            return error(403, "forbidden", "The demo account can't be changed.")
+        return view(*args, **kwargs)
+
+    return wrapper
 
 
 # ---------- tokens ----------
@@ -51,7 +82,7 @@ def user_from_token(token):
 
 
 def authenticate():
-    """before_request hook: every /api route except health and login needs a valid bearer token."""
+    """before_request hook: every /api route except PUBLIC_PATHS needs a valid bearer token."""
     if request.method == "OPTIONS" or not request.path.startswith("/api/") or request.path in PUBLIC_PATHS:
         return None
     header = request.headers.get("Authorization", "")
@@ -161,12 +192,32 @@ def login():
     )
 
 
+@bp.get("/demo")
+def demo_available():
+    """Lets the sign-in page decide whether to show the "Try the demo" button."""
+    return jsonify(enabled=demo_account() is not None)
+
+
+@bp.post("/demo")
+def demo_login():
+    row = demo_account()
+    if row is None:
+        return error(404, "not_found", "The demo is not available.")
+    audit("login.demo", "", username=row["username"])
+    return jsonify(
+        token=make_token(row),
+        expires_in=current_app.config["TOKEN_MAX_AGE"],
+        user=public_user(row),
+    )
+
+
 @bp.get("/me")
 def me():
     return jsonify(user=public_user(g.user))
 
 
 @bp.patch("/me")
+@not_for_demo
 def update_me():
     """Set or clear your own reminder email address."""
     body = request.get_json(silent=True)
@@ -182,6 +233,7 @@ def update_me():
 
 
 @bp.post("/change-password")
+@not_for_demo
 def change_password():
     body = request.get_json(silent=True)
     if not isinstance(body, dict):
@@ -231,6 +283,8 @@ def _maybe_create_demo_staff(app, conn, taken):
 def _maybe_create_demo_viewer(app, conn, admin_username):
     name = app.config.get("DEMO_VIEWER_USERNAME")
     password = app.config.get("DEMO_VIEWER_PASSWORD")
+    if app.config.get("DEMO_LOGIN") and not password:
+        password = secrets.token_urlsafe(24)  # the demo button needs no password, so nobody has to know it
     if not name or not password:
         return
     try:
