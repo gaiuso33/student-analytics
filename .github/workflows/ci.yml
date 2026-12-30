@@ -1,10 +1,10 @@
-# Runs on every push to main or dev and on every pull request.
+# Runs on every push to master or dev and on every pull request.
 # See "Automatic checks (CI)" in the README.
 name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [master, dev]
   pull_request:
   workflow_dispatch:        # lets you run it by hand from the Actions tab
 
@@ -94,10 +94,10 @@ jobs:
           retention-days: 7
 
   # Builds and starts the real production setup (Caddy + backend in Docker) and talks to it,
-  # so mistakes in the Docker files are caught before you deploy. Only for main and pull requests into main.
+  # so mistakes in the Docker files are caught before you deploy. Only for master and pull requests into master.
   docker:
     name: Production stack (Docker)
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -106,6 +106,8 @@ jobs:
       ADMIN_PASSWORD: ci-admin-password-1
       SITE_ADDRESS: ":80"
       SEED_DEMO_DATA: "1"
+      # The real setup, with only the published port changed.
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - uses: actions/checkout@v7
       - name: Build and start the stack
@@ -113,7 +115,7 @@ jobs:
       - name: Wait until the site answers
         run: |
           for i in $(seq 1 40); do
-            if curl -fsS http://localhost/api/health; then echo; exit 0; fi
+            if curl -fsS http://localhost:8080/api/health; then echo; exit 0; fi
             sleep 3
           done
           echo "The stack did not become healthy in time"
@@ -122,16 +124,16 @@ jobs:
       - name: Check the website and the API through the proxy
         run: |
           set -e
-          curl -fsS http://localhost/ | grep -q 'id="root"'
-          curl -fsS http://localhost/students | grep -q 'id="root"'          # reloads and deep links work
-          curl -fsSI http://localhost/ | grep -qi '^content-security-policy'   # security headers are set
-          status=$(curl -s -o /dev/null -w '%{http_code}' http://localhost/api/students)
+          curl -fsS http://localhost:8080/ | grep -q 'id="root"'
+          curl -fsS http://localhost:8080/students | grep -q 'id="root"'          # reloads and deep links work
+          curl -fsSI http://localhost:8080/ | grep -qi '^content-security-policy'   # security headers are set
+          status=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/students)
           test "$status" = "401"                                               # student data needs a sign-in
-          token=$(curl -fsS -X POST http://localhost/api/auth/login \
+          token=$(curl -fsS -X POST http://localhost:8080/api/auth/login \
             -H 'Content-Type: application/json' \
             -d '{"username":"admin","password":"ci-admin-password-1"}' \
             | python3 -c 'import sys, json; print(json.load(sys.stdin)["token"])')
-          curl -fsS http://localhost/api/analytics -H "Authorization: Bearer $token" \
+          curl -fsS http://localhost:8080/api/analytics -H "Authorization: Bearer $token" \
             | python3 -c 'import sys, json; d = json.load(sys.stdin); assert d["total_students"] > 0, d'
           if curl -fsS --max-time 3 http://localhost:8000/api/health; then
             echo "The backend must not be reachable directly"; exit 1

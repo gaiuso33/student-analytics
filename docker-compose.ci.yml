@@ -1,0 +1,6 @@
+# Used only by the CI check (.github/workflows/ci.yml), never for a real deployment.
+# GitHub's test machines can already be using ports 80 and 443, so publish the site on 8080 instead.
+services:
+  web:
+    ports: !override
+      - "8080:80"
