@@ -1,6 +1,6 @@
 # Student Analytics Dashboard
 
-**Version 1.3.0** · previous version: 1.2.0
+**Version 1.4.0** · previous version: 1.3.0
 
 A web dashboard for schools and departments to track student performance: grades, GPA trends, course
 difficulty and students at risk. Staff sign in with their own accounts; administrators can enter, import and
@@ -313,10 +313,10 @@ In the app: **Import data** in the sidebar, which also offers a template downloa
 ## Testing
 
 ```bash
-# Backend: 162 tests (API, sign-in and roles, writes, user admin, CSV import, insights, CORS, demo accounts, follow-ups, reminders and email digests, database migrations, student IDs, class access, backup and restore)
+# Backend: 170 tests (API, sign-in and roles, writes, user admin, CSV import, insights, CORS, demo accounts, follow-ups, reminders and email digests, database migrations, student IDs, class access, backup and restore)
 cd backend && python3 -m unittest discover -s tests -v
 
-# Frontend: 51 unit tests in 7 files (filtering, sorting, paging, grades, CSV, form validation, follow-ups, reminders)
+# Frontend: 52 unit tests in 8 files (filtering, sorting, paging, grades, CSV, form validation, follow-ups, reminders)
 cd frontend && npm ci                     # once, installs exactly what package-lock.json lists
 npm test                                  # runs "vitest run"
 ```
@@ -328,12 +328,12 @@ cd frontend
 npm test            # or: npx vitest run
 ```
 
-These are the `src/**/*.test.js` files (filtering, sorting, paging, grades, CSV, form validation, follow-ups, reminders, the Students page's address mapping): 51 tests in 7 files.
+These are the `src/**/*.test.js` files (filtering, sorting, paging, grades, CSV, form validation, follow-ups, reminders, the Students page's address mapping): 52 tests in 8 files.
 `vitest.config.js` limits Vitest to those files; the browser tests in `e2e/` use a different runner and are run with `npm run test:e2e`.
 
 ### Browser tests (Playwright)
 
-55 tests (all passing in 1.3.0) drive a real Chromium browser through the actual screens: sign-in and permissions (viewer, staff, administrator),
+59 tests (all passing in 1.4.0) drive a real Chromium browser through the actual screens: sign-in and permissions (viewer, staff, administrator),
 adding, editing and deleting students and results, filters, sorting, paging and CSV export, CSV import, student IDs, classes and limited access, follow-ups, reminders and owners, user
 management, changing your password, dark mode, the phone menu, and a smoke test that opens every page and fails on any
 JavaScript error.
@@ -607,12 +607,16 @@ Done in version 1.3.0: student IDs, class-level access, and a tested backup-and-
 
 ## Version history
 
-### Unreleased
+### 1.4.0 (December 2026)
 
 - **Try the demo:** with `DEMO_LOGIN=1`, the sign-in page offers one-click, read-only access through the demo viewer account. Off by
   default. The shared account's password and email can't be changed while it is on.
 - The sign-in page says when the server is slow to answer (free hosting sleeps) and keeps trying for about a minute.
-- 8 new backend tests and 3 new browser tests.
+- **Charts:** the grade chart explains its grades, course names no longer overlap, and the pass mark is always visible.
+- **Fixed:** a student's "Courses taken" counted results instead of courses. Headings in the student results and Users tables didn't line up
+  with their columns. GPAs always show two decimals. Insights boxes have their padding back.
+- **CI:** checks now run on `master`, including the Docker production check.
+- 170 backend tests (8 new), 52 unit tests (1 new) and 59 browser tests (4 new), all passing.
 
 ### 1.3.0 (December 2026)
 
