@@ -365,7 +365,7 @@ for the things automated tests can't judge (how the charts look, how it feels on
 
 ## Automatic checks (CI)
 
-Every time you push to `main` or `dev`, and on every pull request, GitHub runs the checks in
+Every time you push to `master` or `dev`, and on every pull request, GitHub runs the checks in
 `.github/workflows/ci.yml` on its own servers. You don't have to remember to run anything.
 
 | Check | What it does | Runs |
@@ -373,13 +373,13 @@ Every time you push to `main` or `dev`, and on every pull request, GitHub runs t
 | **Backend tests** | all the API tests | always |
 | **Frontend** | lint, the unit tests, and a production build; a lint error fails the check | always |
 | **Browser tests** | the Playwright suite in a real Chromium; a report with screenshots is kept for 7 days when something fails | always |
-| **Production stack (Docker)** | builds the real Docker setup, starts it, and checks the website, deep links, security headers, sign-in, that student data needs a login, and that the backend isn't reachable directly | pushes to `main` and pull requests into `main` |
+| **Production stack (Docker)** | builds the real Docker setup, starts it, and checks the website, deep links, security headers, sign-in, that student data needs a login, and that the backend isn't reachable directly | pushes to `master` and pull requests into `master` |
 
 **Where to see results:** the **Actions** tab of your GitHub repository, or the green tick / red cross next to each commit
 and pull request. A red cross means a check failed: open it, then the failed step, to read the message. For a failed
 browser test, download the **playwright-report** file at the bottom of the run's page.
 
-**What you do:** nothing special. Work on `dev` as usual and push. When the checks are green, merge into `main`.
+**What you do:** nothing special. Work on `dev` as usual and push. When the checks are green, merge into `master`.
 
 **One-time setup**
 1. Make sure `package.json` and `package-lock.json` are committed and in sync (the CI installs exactly what the lock file lists; `vitest` and
@@ -389,8 +389,8 @@ browser test, download the **playwright-report** file at the bottom of the run's
    npm ci          # fails if the two files are out of sync
    ```
 2. Commit and push the new `.github/` folder. The first run starts immediately; watch it on the **Actions** tab.
-3. **Recommended:** stop broken changes reaching `main`. On GitHub open Settings, then Branches (or Rules), add a rule for
-   `main`, and tick "Require status checks to pass before merging", choosing *Backend tests*, *Frontend*, *Browser tests* and
+3. **Recommended:** stop broken changes reaching `master`. On GitHub open Settings, then Branches (or Rules), add a rule for
+   `master`, and tick "Require status checks to pass before merging", choosing *Backend tests*, *Frontend*, *Browser tests* and
    *Production stack (Docker)*. Pull requests can then only be merged when they are green. (Private repositories on the free GitHub
    plan may not offer this rule; the checks still run and show.)
 4. Optional: show the status in this README by adding, with your own names filled in:
@@ -522,7 +522,7 @@ The settings files are `render.yaml` and `netlify.toml` in the project root. A r
 
 ## Release checklist and tagging a release
 
-Make sure the CI checks on `main` are green (or run the three test suites yourself). Then tick these on the deployed site (or locally):
+Make sure the CI checks on `master` are green (or run the three test suites yourself). Then tick these on the deployed site (or locally):
 
 - [ ] Open the site address: you land on the sign-in page; a wrong password shows a clear error.
 - [ ] Sign in as admin; the Overview shows numbers, three charts and the three lists (with `SEED_DEMO_DATA=0` they are empty until you add data).
@@ -643,7 +643,7 @@ Done in version 1.3.0: student IDs, class-level access, and a tested backup-and-
 - **Fixed:** on a phone, tables with action links (Courses, student results, Users) made the whole page scroll sideways. Found by the new browser tests.
 - **Fixed:** on the Students page, the filter controls could snap back or drop typed characters when the router was slow to apply address changes (found by running the browser tests on a slow laptop, reproduced and fixed here). The page now keeps its view in its own state, so controls react instantly, and mirrors it into the address so filtered views can still be bookmarked and shared.
 - `python app.py` now honours `PORT` and `FLASK_DEBUG` (used by the browser tests).
-- **Automatic checks on every push and pull request** (GitHub Actions): backend tests, frontend lint, unit tests and build, browser tests, and a smoke test of the real Docker production stack on `main`. Weekly dependency-update pull requests (Dependabot).
+- **Automatic checks on every push and pull request** (GitHub Actions): backend tests, frontend lint, unit tests and build, browser tests, and a smoke test of the real Docker production stack on `master`. Weekly dependency-update pull requests (Dependabot).
 
 ### 1.0.0 (2026-10-08)
 
