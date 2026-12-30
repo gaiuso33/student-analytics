@@ -35,6 +35,13 @@ function AuthProvider({ children }) {
     setState({ user: data.user, status: "authed" });
   }, []);
 
+  /** Sign in to the shared read-only demo account (only works where the server allows it). */
+  const signInDemo = useCallback(async () => {
+    const data = await request("/api/auth/demo", { method: "POST" });
+    setToken(data.token);
+    setState({ user: data.user, status: "authed" });
+  }, []);
+
   /** After a password change the server issues a fresh token (all other sessions are revoked). */
   const updateSession = useCallback(({ token, user }) => {
     setToken(token);
@@ -50,11 +57,12 @@ function AuthProvider({ children }) {
       isAdmin: state.user?.role === "admin",
       canRecord: state.user?.role === "admin" || state.user?.role === "staff", // may log follow-ups
       signIn,
+      signInDemo,
       signOut,
       updateSession,
       refreshUser,
     }),
-    [state, signIn, signOut, updateSession, refreshUser]
+    [state, signIn, signInDemo, signOut, updateSession, refreshUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

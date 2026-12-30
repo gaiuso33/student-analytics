@@ -1,4 +1,5 @@
 import os
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -47,6 +48,77 @@ class DemoViewerSkippedTests(unittest.TestCase):
     def test_no_demo_viewer_unless_both_settings_present(self):
         client = self.make(DEMO_VIEWER_USERNAME="viewer")
         self.assertFalse(self.can_login(client, "viewer", ""))
+
+
+class DemoLoginTests(ApiTestCase):
+    config = {"DEMO_LOGIN": True, "DEMO_VIEWER_USERNAME": "demo-viewer", "DEMO_VIEWER_PASSWORD": "demo-viewer-pw-1"}
+
+    def demo_token(self):
+        res = self.client.post("/api/auth/demo")
+        self.assertEqual(res.status_code, 200, res.get_data(as_text=True))
+        return res.get_json()["token"]
+
+    def test_signs_in_without_a_password_as_a_read_only_viewer(self):
+        self.assertEqual(self.client.get("/api/auth/demo").get_json(), {"enabled": True})
+        token = self.demo_token()
+        me = self.get("/api/auth/me", token)["user"]
+        self.assertEqual((me["username"], me["role"], me["demo"]), ("demo-viewer", "viewer", True))
+        self.assertTrue(self.get("/api/students", token))
+        self.assertEqual(self.request("POST", "/api/students", token, json={"name": "Nope"}).status_code, 403)
+        self.assertEqual(self.request("GET", "/api/users", token).status_code, 403)
+
+    def test_the_shared_account_cannot_be_changed(self):
+        token = self.demo_token()
+        res = self.request("PATCH", "/api/auth/me", token, json={"email": "visitor@example.com"})
+        self.assertEqual(res.status_code, 403)
+        res = self.request("POST", "/api/auth/change-password", token,
+                           json={"current_password": "demo-viewer-pw-1", "new_password": "a-different-pw-1"})
+        self.assertEqual(res.status_code, 403)
+        self.login("demo-viewer", "demo-viewer-pw-1")  # still works
+
+    def test_other_accounts_are_not_treated_as_the_demo(self):
+        self.assertFalse(self.get("/api/auth/me", self.viewer_token)["user"]["demo"])
+        res = self.request("PATCH", "/api/auth/me", self.viewer_token, json={"email": "viewer@example.com"})
+        self.assertEqual(res.status_code, 200)
+
+
+class DemoLoginUnavailableTests(unittest.TestCase):
+    def make(self, **config):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = os.path.join(tmp.name, "t.db")
+        return create_app({
+            "DATABASE": self.path, "SECRET_KEY": "k", "SEED_IF_EMPTY": False,
+            "ADMIN_USERNAME": "boss", "ADMIN_PASSWORD": "a-long-admin-pw-1", **config,
+        }).test_client()
+
+    def assert_enabled(self, client, enabled):
+        self.assertEqual(client.get("/api/auth/demo").get_json(), {"enabled": enabled})
+        self.assertEqual(client.post("/api/auth/demo").status_code, 200 if enabled else 404)
+
+    def test_off_unless_switched_on(self):
+        self.assert_enabled(self.make(DEMO_VIEWER_USERNAME="viewer", DEMO_VIEWER_PASSWORD="demo-viewer-pw-1"), False)
+
+    def test_needs_a_demo_username(self):
+        self.assert_enabled(self.make(DEMO_LOGIN=True, DEMO_VIEWER_USERNAME=None), False)
+
+    def test_works_without_choosing_a_password(self):
+        self.assert_enabled(self.make(DEMO_LOGIN=True, DEMO_VIEWER_USERNAME="viewer", DEMO_VIEWER_PASSWORD=None), True)
+
+    def test_never_signs_in_as_the_administrator(self):
+        self.assert_enabled(self.make(DEMO_LOGIN=True, DEMO_VIEWER_USERNAME="BOSS",
+                                      DEMO_VIEWER_PASSWORD="demo-viewer-pw-1"), False)
+
+    def test_refused_once_the_account_is_promoted_or_deactivated(self):
+        client = self.make(DEMO_LOGIN=True, DEMO_VIEWER_USERNAME="viewer")
+        self.assert_enabled(client, True)
+        for change in ("role = 'staff'", "role = 'viewer', active = 0"):
+            with self.subTest(change):
+                conn = sqlite3.connect(self.path)
+                conn.execute(f"UPDATE users SET {change} WHERE username = 'viewer'")
+                conn.commit()
+                conn.close()
+                self.assert_enabled(client, False)
 
 
 class AdminPasswordPolicyTests(unittest.TestCase):

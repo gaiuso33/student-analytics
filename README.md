@@ -241,6 +241,7 @@ Exported in the terminal (or set in `.env` for Docker). The backend does **not**
 | `ADMIN_USERNAME` | `admin` | First-run administrator (only used while there are no users) |
 | `ADMIN_PASSWORD` | *(random, printed once)* | First-run administrator password, minimum 10 characters |
 | `DEMO_VIEWER_USERNAME` / `DEMO_VIEWER_PASSWORD` | *(none)* | Optional read-only account created on first run, for sharing a demo without the admin login |
+| `DEMO_LOGIN` | `0` | Set `1` to show **Try the demo** on the sign-in page: one click signs visitors in as the demo viewer, with no password. Needs `DEMO_VIEWER_USERNAME`. **Never turn this on where real student data is stored:** anyone with the address could read it |
 | `DEMO_STAFF_USERNAME` / `DEMO_STAFF_PASSWORD` | *(none)* | Optional teacher account limited to the first class, to show class-level access in a demo |
 | `PORT` | `8000` in Docker, `5000` for `python app.py` | Port to listen on; hosting platforms such as Render set it themselves |
 | `FLASK_DEBUG` | `1` | `python app.py` only: set `0` to turn off debug mode and auto-reload (the browser tests do) |
@@ -290,12 +291,12 @@ serve the site over HTTPS.
 
 ## API overview
 
-All endpoints need `Authorization: Bearer <token>` except `GET /api/health` and `POST /api/auth/login`.
+All endpoints need `Authorization: Bearer <token>` except `GET /api/health`, `POST /api/auth/login` and `GET` / `POST /api/auth/demo`.
 The full reference, with request and response shapes, is in [`backend/README.md`](backend/README.md).
 
 | Area | Endpoints |
 |------|-----------|
-| Sign-in and account | `POST /api/auth/login`, `GET` / `PATCH /api/auth/me` (your email address), `POST /api/auth/change-password` |
+| Sign-in and account | `POST /api/auth/login`, `GET` / `POST /api/auth/demo` (is the demo on / sign in to it), `GET` / `PATCH /api/auth/me` (your email address), `POST /api/auth/change-password` |
 | Read (anyone signed in) | `GET /api/students`, `/api/students/<id>`, `/api/courses`, `/api/analytics`, `/api/top-students`, `/api/course-difficulty`, `/api/at-risk-students`, `/api/gpa-trend`, `/api/insights`, `/api/interventions`, `/api/students/<id>/interventions`, `/api/reminders` |
 | Write (staff or admin) | `POST /api/students/<id>/interventions`, `PATCH /api/interventions/<id>`, `GET /api/assignees` |
 | Write (admin) | `POST/PUT/DELETE /api/students…`, `POST /api/students/<id>/records`, `PUT/DELETE /api/records/<id>`, `DELETE /api/interventions/<id>`, `POST /api/import` |
@@ -605,6 +606,13 @@ Done in version 1.3.0: student IDs, class-level access, and a tested backup-and-
 | `npm test` fails with "vitest not found" | Run `npm ci` in `frontend/` |
 
 ## Version history
+
+### Unreleased
+
+- **Try the demo:** with `DEMO_LOGIN=1`, the sign-in page offers one-click, read-only access through the demo viewer account. Off by
+  default. The shared account's password and email can't be changed while it is on.
+- The sign-in page says when the server is slow to answer (free hosting sleeps) and keeps trying for about a minute.
+- 8 new backend tests and 3 new browser tests.
 
 ### 1.3.0 (December 2026)
 
