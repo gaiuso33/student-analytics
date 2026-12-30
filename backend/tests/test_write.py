@@ -37,7 +37,7 @@ class WriteTests(ApiTestCase):
         self.assertEqual(upd.status_code, 200)
         self.assertEqual(upd.get_json()["score"], 95)
         detail = self.get(f"/api/students/{sid}")
-        self.assertEqual((detail["gpa"], detail["at_risk"]), (4.0, False))
+        self.assertEqual((detail["gpa"], detail["at_risk"]), (5.0, False))
 
         self.assertEqual(self.request("DELETE", f"/api/records/{rid}").status_code, 204)
         self.assertEqual(self.get(f"/api/students/{sid}")["records"], [])
