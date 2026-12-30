@@ -1,7 +1,7 @@
 # Student Analytics API
 
 Flask + SQLite backend for the Student Analytics Dashboard. Every endpoint except
-`/api/health` and `/api/auth/login` requires a signed-in user.
+`/api/health`, `/api/auth/login` and `/api/auth/demo` requires a signed-in user.
 
 ## Run
 
@@ -80,6 +80,8 @@ Send `Authorization: Bearer <token>` on everything except health and login.
 | Endpoint | Purpose |
 |----------|---------|
 | `POST /api/auth/login` `{username, password}` | `{token, expires_in, user}` (public) |
+| `GET /api/auth/demo` | `{enabled}`: whether the demo sign-in is on (public) |
+| `POST /api/auth/demo` | `{token, expires_in, user}` for the demo viewer, or 404 when it is off (public) |
 | `GET /api/auth/me` | `{user}` |
 | `POST /api/auth/change-password` `{current_password, new_password}` | `{token, user}`; other sessions are signed out |
 
