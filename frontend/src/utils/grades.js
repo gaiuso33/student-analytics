@@ -13,6 +13,9 @@ export function gradeFor(score) {
   return "F";
 }
 
+/** The bands used by gradeFor, in words. */
+export const GRADE_BANDS = "A 90 and above, B 80 to 89, C 70 to 79, D 60 to 69, F below 60 (fail)";
+
 export function gradeDistribution(students) {
   const counts = Object.fromEntries(GRADES.map((g) => [g, 0]));
   students.forEach((s) => {

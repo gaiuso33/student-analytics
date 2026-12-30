@@ -116,7 +116,7 @@ function StudentDetailPage() {
 
           <div className="stats-grid">
             <div className="card card--stat"><h3>Cumulative GPA</h3><p>{formatNumber(student.gpa)}</p></div>
-            <div className="card card--stat"><h3>Courses taken</h3><p>{student.records.length}</p></div>
+            <div className="card card--stat"><h3>Courses taken</h3><p>{new Set(student.records.map((r) => r.course)).size}</p></div>
             <div className="card card--stat"><h3>Failing results</h3><p>{student.failing_courses}</p></div>
           </div>
 
@@ -124,7 +124,7 @@ function StudentDetailPage() {
             <ChartCard title="GPA by semester" empty={student.semester_gpa.length < 2}>
               <LineChart data={student.semester_gpa} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="semester" />
+                <XAxis dataKey="semester" tickMargin={8} height={36} />
                 <YAxis domain={[0, 4]} />
                 <Tooltip />
                 <Line type="monotone" dataKey="gpa" name="GPA" stroke="var(--chart-line)" strokeWidth={2} dot />
@@ -175,7 +175,7 @@ function StudentDetailPage() {
                     </tr>
                   ) : (
                     <tr key={r.id}>
-                      <td>{r.semester}</td>
+                      <td className="nowrap">{r.semester}</td>
                       <td>{r.course}</td>
                       <td>{r.score}</td>
                       <td>{gradeFor(r.score)}</td>
