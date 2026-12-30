@@ -30,8 +30,8 @@ That is why the steps below go API first, then website, then back to the API.
 
 ## Step 0: keep work and demo separate
 
-You'll keep building after the pitch. Both hosts redeploy automatically whenever the `main` branch changes, so do your
-day-to-day work on another branch and merge into `main` only when you want the demo updated:
+You'll keep building after the pitch. Both hosts redeploy automatically whenever the `master` branch changes, so do your
+day-to-day work on another branch and merge into `master` only when you want the demo updated:
 
 ```bash
 cd ~/Documents/projects/student-analytics
@@ -49,9 +49,9 @@ cd ~/Documents/projects/student-analytics
 git status                     # check that no .env file or .db file is listed (they are ignored on purpose)
 git add -A
 git commit -m "Student Analytics Dashboard v1.0.0"
-git branch -M main
+git branch -M master
 git remote add origin https://github.com/YOUR-NAME/student-analytics.git     # the address you copied
-git push -u origin main
+git push -u origin master
 ```
 
 If git asks for a password, GitHub needs a **personal access token** rather than your account password
@@ -112,7 +112,7 @@ If git asks for a password, GitHub needs a **personal access token** rather than
 ## Updating the demo later
 
 ```bash
-git checkout main
+git checkout master
 git merge dev
 git push
 ```
