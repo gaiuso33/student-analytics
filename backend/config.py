@@ -56,6 +56,9 @@ class Config:
     # Optional read-only account created on first run (handy for sharing a demo without giving out the admin login).
     DEMO_VIEWER_USERNAME = os.environ.get("DEMO_VIEWER_USERNAME")
     DEMO_VIEWER_PASSWORD = os.environ.get("DEMO_VIEWER_PASSWORD")
+    # Show a "Try the demo" button that signs visitors in as the demo viewer without a password.
+    # Off by default. Only turn it on where every student is made up: anyone with the address can then read everything.
+    DEMO_LOGIN = os.environ.get("DEMO_LOGIN", "0").lower() in ("1", "true", "yes")
     # Optional teacher account limited to the first class, to show class-level access in a demo.
     DEMO_STAFF_USERNAME = os.environ.get("DEMO_STAFF_USERNAME")
     DEMO_STAFF_PASSWORD = os.environ.get("DEMO_STAFF_PASSWORD")

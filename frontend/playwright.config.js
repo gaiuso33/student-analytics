@@ -54,6 +54,8 @@ export default defineConfig({
         ADMIN_PASSWORD: ADMIN.password,
         SEED_DEMO_DATA: "0",
         LOGIN_MAX_FAILS: "50",
+        DEMO_LOGIN: "1",
+        DEMO_VIEWER_USERNAME: "demo-visitor",
       },
     },
     {

@@ -105,7 +105,9 @@ If git asks for a password, GitHub needs a **personal access token** rather than
 - **Wake the API** a couple of minutes beforehand by opening the site, or keep it awake: a free monitoring service such as
   UptimeRobot can request `https://…onrender.com/api/health` every 5 minutes. Staying awake all month uses about 744 of the
   750 free hours, so this works for one service only.
-- **Give people the `viewer` login**, not the admin one. Keep the admin login for yourself.
+- **Visitors can click "Try the demo"** on the sign-in page: it opens the read-only viewer account without a password. It needs
+  `DEMO_LOGIN=1` and `DEMO_VIEWER_USERNAME` in Render's **Environment** (`render.yaml` sets both; add `DEMO_LOGIN` by hand if
+  you created the service without the Blueprint). Never share the admin login.
 - **Test on a phone** over mobile data, and keep a local copy running (`python app.py` and `npm run dev`) as a fallback.
 - **Remember the data is made up and resets.** Say so; it avoids awkward questions.
 
