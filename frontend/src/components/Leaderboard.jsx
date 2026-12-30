@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import AsyncCard from "./AsyncCard";
 import { useFetch } from "../hooks/useFetch";
+import { formatNumber } from "../utils/students";
 
 function Leaderboard() {
   const { data, loading, error, refetch } = useFetch("/api/top-students");
@@ -15,7 +16,7 @@ function Leaderboard() {
           {leaders.map((student) => (
             <li key={student.id}>
               <Link to={`/students/${student.id}`}>{student.name}</Link>{" "}
-              <span className="muted">GPA {student.gpa}</span>
+              <span className="muted">GPA {formatNumber(student.gpa)}</span>
             </li>
           ))}
         </ol>

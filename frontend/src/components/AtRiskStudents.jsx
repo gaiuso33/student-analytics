@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import AsyncCard from "./AsyncCard";
 import { useFetch } from "../hooks/useFetch";
+import { formatNumber } from "../utils/students";
 
 const PREVIEW = 8;
 
@@ -19,7 +20,7 @@ function AtRiskStudents() {
             {shown.map((student) => (
               <li key={student.id}>
                 <Link to={`/students/${student.id}`}>{student.name}</Link>{" "}
-                <span className="muted">GPA {student.gpa}</span>
+                <span className="muted">GPA {formatNumber(student.gpa)}</span>
                 {student.open_interventions === 0 && (
                   <span className="badge badge--alert badge--small">No follow-up</span>
                 )}

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import AsyncCard from "../components/AsyncCard";
 import { useAuth } from "../auth/useAuth";
 import { useFetch } from "../hooks/useFetch";
+import { formatNumber } from "../utils/students";
 import { excerpt, formatDate, kindLabel } from "../utils/interventions";
 
 function FollowUpsPage() {
@@ -47,7 +48,7 @@ function FollowUpsPage() {
                 <li key={s.id}>
                   <Link to={`/students/${s.id}`}>{s.name}</Link>{" "}
                   <span className="muted">
-                    GPA {s.gpa}
+                    GPA {formatNumber(s.gpa)}
                     {s.last_intervention ? `, last follow-up ${formatDate(s.last_intervention)}` : ", no follow-ups yet"}
                   </span>
                 </li>

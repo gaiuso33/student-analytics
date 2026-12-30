@@ -20,7 +20,7 @@ function InsightsCard() {
             <li key={item.id} className={`insight insight--${item.tone}`}>
               <span className="insight__tone">{TONE_LABEL[item.tone] ?? "Note"}</span>
               <span className="insight__text">{item.text}</span>
-              {item.link && <Link to={item.link}>See the results</Link>}
+              {item.link && <Link to={item.link}>{item.link === "/interventions" ? "Review follow-ups" : "See the results"}</Link>}
               {item.students && (
                 <ul className="insight__students">
                   {item.students.map((s) => (

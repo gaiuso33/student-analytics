@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { formatNumber } from "../utils/students";
 
 const COLUMNS = [
   { key: "name", label: "Name" },
@@ -55,12 +56,12 @@ function StudentTable({ students, sortConfig, setSortConfig }) {
                   )}
                   {s.at_risk && <span className="badge badge--alert badge--small">At risk</span>}
                 </td>
-                <td>{s.student_code ?? ""}</td>
-                <td>{s.class_name ?? ""}</td>
+                <td className="nowrap">{s.student_code ?? ""}</td>
+                <td className="nowrap">{s.class_name ?? ""}</td>
                 <td>{s.course}</td>
                 <td>{s.score}</td>
-                <td>{s.semester}</td>
-                <td>{s.gpa}</td>
+                <td className="nowrap">{s.semester}</td>
+                <td>{formatNumber(s.gpa)}</td>
               </tr>
             ))
           )}
